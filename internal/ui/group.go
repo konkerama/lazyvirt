@@ -291,6 +291,9 @@ func drawOrder(n, sel int) []int {
 
 // scrollStart is the first row to show so row cur stays visible in rows lines.
 func scrollStart(n, cur, rows int) int {
+	// A short terminal can leave a panel zero or negative rows; treat that as
+	// one row, else the result overshoots n and the caller's slice panics.
+	rows = max(rows, 1)
 	return max(0, min(cur-rows+1, n-rows))
 }
 

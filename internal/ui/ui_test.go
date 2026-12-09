@@ -363,6 +363,7 @@ func TestVMsPanelScrollsToSelection(t *testing.T) {
 func TestScrollStart(t *testing.T) {
 	cases := []struct{ n, cur, rows, want int }{
 		{5, 0, 10, 0}, {5, 4, 10, 0}, {20, 0, 5, 0}, {20, 4, 5, 0}, {20, 5, 5, 1}, {20, 19, 5, 15},
+		{1, 0, -5, 0}, {1, 0, 0, 0}, {0, 0, -3, 0}, {3, 2, -1, 2},
 	}
 	for _, c := range cases {
 		if got := scrollStart(c.n, c.cur, c.rows); got != c.want {
@@ -672,5 +673,15 @@ func TestFilterVMs(t *testing.T) {
 	}
 	if got := names(filterVMs(vms, "")); len(got) != 4 {
 		t.Errorf("no prefix: %v", got)
+	}
+}
+
+func TestGroupViewShortTerminal(t *testing.T) {
+	for h := 1; h <= 20; h++ {
+		var calls []call
+		m := newTestModel(&calls)
+		m.width, m.height = 120, h
+		m, _ = send(m, snapMsg{vms: []virt.VM{{UUID: "1", Name: "node-01", State: virt.StateRunning}}, at: time.Now()}, key("tab"))
+		_ = m.View()
 	}
 }
